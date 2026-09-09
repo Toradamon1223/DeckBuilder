@@ -10,7 +10,7 @@ import {
   NAME_LIMIT,
 } from "./rules.js";
 import { formatCardName } from "./cardText.js";
-import { createCardThumb } from "./cardImage.js";
+import { createCardThumb, cardImageSrc, cardImageAlt } from "./cardImage.js";
 import { renderDeckListImage } from "./deckImage.js?v=6";
 import {
   buildBanIndex,
@@ -76,8 +76,111 @@ const deckCodeSendBtn = document.getElementById("deck-code-send");
 const deckCodeReturnBtn = document.getElementById("deck-code-return");
 const deckReturnRow = document.getElementById("deck-return-row");
 const deckBridgeStatus = document.getElementById("deck-bridge-status");
+const cardPreviewOverlay = document.getElementById("card-preview-overlay");
+const cardPreviewImage = document.getElementById("card-preview-image");
 
 const DECK_CODE_MESSAGE_TYPE = "sapotona-deck-code";
+const CARD_PREVIEW_LONG_PRESS_MS = 420;
+const CARD_PREVIEW_MOVE_CANCEL_PX = 12;
+
+let cardPreviewSuppressClick = false;
+
+function isCardPreviewOpen() {
+  return Boolean(cardPreviewOverlay && !cardPreviewOverlay.classList.contains("hidden"));
+}
+
+function closeCardPreview() {
+  if (!cardPreviewOverlay) return;
+  cardPreviewOverlay.classList.add("hidden");
+  cardPreviewOverlay.hidden = true;
+  if (cardPreviewImage) {
+    cardPreviewImage.removeAttribute("src");
+    cardPreviewImage.alt = "";
+  }
+}
+
+function openCardPreview(card) {
+  const src = cardImageSrc(card);
+  if (!src || !cardPreviewOverlay || !cardPreviewImage) return false;
+  cardPreviewImage.src = src;
+  cardPreviewImage.alt = cardImageAlt(card);
+  cardPreviewOverlay.hidden = false;
+  cardPreviewOverlay.classList.remove("hidden");
+  cardPreviewSuppressClick = true;
+  return true;
+}
+
+/** 検索結果カード: 長押しで拡大、通常タップは呼び出し元の click へ */
+function bindSearchCardLongPress(li, card) {
+  let timer = null;
+  let startX = 0;
+  let startY = 0;
+  let openedByLongPress = false;
+
+  const clearTimer = () => {
+    if (timer != null) {
+      clearTimeout(timer);
+      timer = null;
+    }
+  };
+
+  li.addEventListener("pointerdown", (event) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    openedByLongPress = false;
+    startX = event.clientX;
+    startY = event.clientY;
+    clearTimer();
+    timer = window.setTimeout(() => {
+      timer = null;
+      if (openCardPreview(card)) {
+        openedByLongPress = true;
+        try {
+          li.setPointerCapture?.(event.pointerId);
+        } catch (_) {
+          /* ignore */
+        }
+      }
+    }, CARD_PREVIEW_LONG_PRESS_MS);
+  });
+
+  li.addEventListener("pointermove", (event) => {
+    if (timer == null) return;
+    const dx = Math.abs(event.clientX - startX);
+    const dy = Math.abs(event.clientY - startY);
+    if (dx > CARD_PREVIEW_MOVE_CANCEL_PX || dy > CARD_PREVIEW_MOVE_CANCEL_PX) {
+      clearTimer();
+    }
+  });
+
+  const endPress = () => {
+    clearTimer();
+  };
+
+  li.addEventListener("pointerup", endPress);
+  li.addEventListener("pointercancel", endPress);
+  li.addEventListener("pointerleave", endPress);
+
+  li.addEventListener(
+    "click",
+    (event) => {
+      if (openedByLongPress || cardPreviewSuppressClick || isCardPreviewOpen()) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        openedByLongPress = false;
+        window.setTimeout(() => {
+          cardPreviewSuppressClick = false;
+        }, 0);
+      }
+    },
+    true,
+  );
+
+  li.addEventListener("contextmenu", (event) => {
+    if (openedByLongPress || isCardPreviewOpen()) {
+      event.preventDefault();
+    }
+  });
+}
 
 function bridgeParamsFromUrl() {
   try {
@@ -449,15 +552,16 @@ function renderSearchResults(data) {
 
     if (!canAdd) {
       li.classList.add("card-item-disabled");
-      li.title = blockedReason;
+      li.title = `${blockedReason} / 長押しで拡大`;
     } else {
       li.classList.add("card-item-clickable");
-      li.title = "タップしてデッキに追加";
+      li.title = "タップで追加 / 長押しで拡大";
     }
 
     const thumb = createCardThumb(card);
     if (thumb) {
       thumb.classList.add("search-thumb");
+      thumb.draggable = false;
       li.appendChild(thumb);
     }
 
@@ -473,6 +577,8 @@ function renderSearchResults(data) {
       detail.textContent = setLabel;
       li.appendChild(detail);
     }
+
+    bindSearchCardLongPress(li, card);
 
     li.addEventListener("click", () => {
       if (!canAdd) {
@@ -1396,5 +1502,17 @@ deckSizeSelect?.addEventListener("change", () => {
 for (const btn of mobileViewSwitcher?.querySelectorAll(".mobile-view-btn") || []) {
   btn.addEventListener("click", () => setMobileView(btn.dataset.view));
 }
+
+cardPreviewOverlay?.addEventListener("click", () => {
+  closeCardPreview();
+  cardPreviewSuppressClick = false;
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && isCardPreviewOpen()) {
+    closeCardPreview();
+    cardPreviewSuppressClick = false;
+  }
+});
 
 init();

@@ -511,6 +511,9 @@ body {
   margin-bottom: 0;
   text-align: center;
   min-width: 0;
+  -webkit-touch-callout: none;
+  user-select: none;
+  touch-action: manipulation;
 }
 
 .card-item-clickable {
@@ -560,6 +563,44 @@ body {
   width: 72%;
   max-width: 96px;
   margin: 0 auto;
+}
+
+.card-preview-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: rgba(4, 8, 16, 0.88);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.card-preview-overlay.hidden,
+.card-preview-overlay[hidden] {
+  display: none;
+}
+
+.card-preview-image {
+  max-width: min(92vw, 420px);
+  max-height: 82vh;
+  width: auto;
+  height: auto;
+  border-radius: 12px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  background: #0f1724;
+}
+
+.card-preview-hint {
+  margin: 0;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.72);
+  pointer-events: none;
 }
 
 .search-card-name,

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>さぽとなDeckBuilder</title>
-  <link rel="stylesheet" href="__BASE_PATH__/css/style.css?v=17">
+  <link rel="stylesheet" href="__BASE_PATH__/css/style.css?v=18">
 </head>
 <body>
   <header class="header">
@@ -127,6 +127,11 @@
     </button>
   </nav>
 
-  <script type="module" src="__BASE_PATH__/js/app.js?v=28"></script>
+  <div id="card-preview-overlay" class="card-preview-overlay hidden" role="dialog" aria-modal="true" aria-label="カード拡大表示" hidden>
+    <img id="card-preview-image" class="card-preview-image" alt="">
+    <p class="card-preview-hint">タップで閉じる</p>
+  </div>
+
+  <script type="module" src="__BASE_PATH__/js/app.js?v=29"></script>
 </body>
 </html>
