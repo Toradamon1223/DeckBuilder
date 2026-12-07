@@ -68,11 +68,16 @@ PREFIX_MARKS = [
 
 EXPLICIT = {
     "M2a": "I",
+    "M6a": "I",
+    "M7": "J",
+    "MF": "I",
+    "MG": "J",
     "MA": "I",
     "SVM": "H",
     "SVD": "H",
     "SV-P": "H",
     "S-P": "H",
+    "S8a-P": "E",
     "SVG": "",
     "SVHK": "",
     "SVHM": "",
