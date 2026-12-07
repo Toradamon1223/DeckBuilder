@@ -264,7 +264,7 @@ function expandDeckList(cards) {
     for (let i = 0; i < qty; i++) {
       out.push({
         card_id: Number(c.card_id),
-        name: c.name || `ID:${c.card_id}`,
+        name: c.name || "不明なカード",
         image_url: c.image_url || "",
         deck_section: c.deck_section || "pokemon",
         evolution_stage: c.evolution_stage || "",

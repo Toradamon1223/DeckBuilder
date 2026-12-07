@@ -287,7 +287,12 @@ export function collectRegulationWarnings(deck, format, config) {
   }
 
   const warnings = [];
+  let unknownCount = 0;
   for (const { card, qty } of deck.values()) {
+    if (card.unknown) {
+      unknownCount += 1;
+      continue;
+    }
     const displayName = formatCardName(card.name);
     if (isBanned(card, format, config)) {
       const entry = getBanEntry(card, format, config);
@@ -308,6 +313,9 @@ export function collectRegulationWarnings(deck, format, config) {
         warnings.push(`「${displayName}」は${fmtLabel}で使用不可`);
       }
     }
+  }
+  if (unknownCount > 0) {
+    warnings.unshift(`未登録のカードが${unknownCount}種含まれています`);
   }
   return warnings;
 }

@@ -145,17 +145,19 @@ def resolve_deck_import(code: str, cards_by_id: dict[int, dict]) -> dict:
             cards.append(card)
             continue
         missing_ids.append(card_id)
+        unknown_name = f"不明なカード{len(missing_ids)}"
         cards.append(
             {
                 "card_id": card_id,
-                "name": f"不明なカード（ID: {card_id}）",
+                "name": unknown_name,
                 "qty": qty,
                 "set_code": "",
                 "number_label": "",
                 "limit_type": "normal",
-                "limit_group": f"不明なカード（ID: {card_id}）",
+                "limit_group": unknown_name,
                 "regulation_mark": "",
                 "deck_section": "pokemon",
+                "unknown": True,
             }
         )
 

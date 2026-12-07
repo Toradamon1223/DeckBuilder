@@ -1187,7 +1187,7 @@ async function importDeckFromCode() {
 
     let message = `${data.total}枚のデッキを読み込みました`;
     if (data.missing_ids?.length) {
-      message += `（ローカルDBに無いカード: ${data.missing_ids.length}種）`;
+      message += `（未登録のカード: ${data.missing_ids.length}種）`;
     }
     deckCodeStatus.textContent = message;
   } catch {
